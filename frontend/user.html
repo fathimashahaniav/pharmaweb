@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Smart Medicine Search</h1>
+
+        <input id="searchName" placeholder="Enter Medicine Name">
+        <button onclick="searchMedicine()">Search</button>
+
+        <ul id="results"></ul>
+    </div>
+    <script>
+const API_URL = "http://127.0.0.1:8000";
+
+async function searchMedicine() {
+    const name = document.getElementById("searchName").value.toLowerCase();
+
+    const response = await fetch(`${API_URL}/medicines`);
+    const data = await response.json();
+
+    const results = document.getElementById("results");
+    results.innerHTML = "";
+
+    const filtered = data.filter(med =>
+        med.name.toLowerCase().includes(name)
+    );
+
+    filtered.sort((a, b) => b.priority - a.priority);
+
+    filtered.forEach(med => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <strong>${med.name}</strong><br>
+            Pharmacy: ${med.pharmacyName}<br>
+            Stock: ${
+                med.stock > 10 ? "🟢 Available" :
+                med.stock > 0 ? "🟡 Low Stock" :
+                "🔴 Out of Stock"
+            }<br>
+            ${med.priority >= 4 ? "<span style='color:red;font-weight:bold;'>🚨 Emergency Priority</span>" : ""}
+        `;
+
+        results.appendChild(li);
+    });
+}
+</script>
+</body>
+</html>

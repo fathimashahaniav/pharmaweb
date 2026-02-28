@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Pharmacy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+    <h1>Pharmacy Admin Dashboard</h1>
+
+    <h2>Add Medicine</h2>
+    <input id="name" placeholder="Medicine Name"><br><br>
+    <input id="stock" placeholder="Stock" type="number"><br><br>
+    <input id="priority" placeholder="Priority (1-5)" type="number"><br><br>
+    <input id="pharmacy" placeholder="Pharmacy Name"><br><br>
+    <button onclick="addMedicine()">Add Medicine</button>
+
+    <h2>All Medicines</h2>
+    <button onclick="getMedicines()">Load Medicines</button>
+    <ul id="medicineList"></ul>
+    </div>
+<script>
+const API_URL = "http://127.0.0.1:8000";
+
+async function addMedicine() {
+    const response = await fetch(`${API_URL}/medicines/add-medicine`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            stock: parseInt(document.getElementById("stock").value),
+            priority: parseInt(document.getElementById("priority").value),
+            pharmacyName: document.getElementById("pharmacy").value
+        })
+    });
+
+    const data = await response.json();
+    alert("Medicine Added: " + data.name);
+}
+
+async function getMedicines() {
+    const response = await fetch(`${API_URL}/medicines`);
+    const data = await response.json();
+
+    const list = document.getElementById("medicineList");
+    list.innerHTML = "";
+
+    data.forEach(med => {
+        const li = document.createElement("li");
+        li.textContent = `${med.name} - Priority: ${med.priority} - Stock: ${med.stock}`;
+        list.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
